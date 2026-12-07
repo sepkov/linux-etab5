@@ -7,9 +7,12 @@
  */
 
 #include <linux/bits.h>
+#include <linux/delay.h>
+#include <linux/gpio/consumer.h>
 #include <linux/module.h>
 #include <linux/input.h>
 #include <linux/i2c.h>
+#include <linux/mod_devicetable.h>
 #include <linux/slab.h>
 #include <linux/irq.h>
 #include <linux/interrupt.h>
@@ -168,11 +171,22 @@ static int wacom_i2c_probe(struct i2c_client *client)
 	struct wacom_i2c *wac_i2c;
 	struct input_dev *input;
 	struct wacom_features features = { 0 };
+	struct gpio_desc *reset_gpio;
 	int error;
 
 	if (!i2c_check_functionality(client->adapter, I2C_FUNC_I2C)) {
 		dev_err(dev, "i2c_check_functionality error\n");
 		return -EIO;
+	}
+
+	reset_gpio = devm_gpiod_get_optional(dev, "reset", GPIOD_OUT_HIGH);
+	if (IS_ERR(reset_gpio))
+		return dev_err_probe(dev, PTR_ERR(reset_gpio),
+				     "Failed to get reset GPIO\n");
+	if (reset_gpio) {
+		msleep(100);
+		gpiod_set_value_cansleep(reset_gpio, 0);
+		msleep(100);
 	}
 
 	error = wacom_query_device(client, &features);
@@ -258,10 +272,17 @@ static const struct i2c_device_id wacom_i2c_id[] = {
 };
 MODULE_DEVICE_TABLE(i2c, wacom_i2c_id);
 
+static const struct of_device_id wacom_i2c_of_match[] = {
+	{ .compatible = "wacom,emr-i2c" },
+	{ }
+};
+MODULE_DEVICE_TABLE(of, wacom_i2c_of_match);
+
 static struct i2c_driver wacom_i2c_driver = {
 	.driver	= {
-		.name	= "wacom_i2c",
-		.pm	= pm_sleep_ptr(&wacom_i2c_pm),
+		.name		= "wacom_i2c",
+		.of_match_table	= wacom_i2c_of_match,
+		.pm		= pm_sleep_ptr(&wacom_i2c_pm),
 	},
 
 	.probe		= wacom_i2c_probe,
