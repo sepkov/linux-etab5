@@ -1,0 +1,115 @@
+/* SPDX-License-Identifier: GPL-2.0-only */
+/*
+ * Copyright (c) 2024 MediaTek / E-Tab 5 Mainline Port
+ */
+
+#ifndef _DT_BINDINGS_CLK_MT6592_H
+#define _DT_BINDINGS_CLK_MT6592_H
+
+/* APMIXEDSYS */
+#define CLK_APMIXED_ARMPLL		0
+#define CLK_APMIXED_MAINPLL		1
+#define CLK_APMIXED_UNIVPLL		2
+#define CLK_APMIXED_MMPLL		3
+#define CLK_APMIXED_MSDCPLL		4
+#define CLK_APMIXED_VENCPLL		5
+#define CLK_APMIXED_TVDPLL		6
+#define CLK_APMIXED_UNIVPLL_USB48M	7
+#define CLK_APMIXED_NR			8
+
+/* TOPCKGEN */
+#define CLK_TOP_SYSPLL_D2		0
+#define CLK_TOP_SYSPLL_D3		1
+#define CLK_TOP_SYSPLL_D5		2
+#define CLK_TOP_SYSPLL_D7		3
+#define CLK_TOP_SYSPLL1_D2		4
+#define CLK_TOP_SYSPLL1_D4		5
+#define CLK_TOP_SYSPLL1_D8		6
+#define CLK_TOP_SYSPLL1_D16		7
+#define CLK_TOP_SYSPLL2_D2		8
+#define CLK_TOP_SYSPLL2_D4		9
+#define CLK_TOP_SYSPLL2_D8		10
+#define CLK_TOP_SYSPLL3_D2		11
+#define CLK_TOP_SYSPLL3_D4		12
+#define CLK_TOP_SYSPLL4_D2		13
+#define CLK_TOP_SYSPLL4_D4		14
+#define CLK_TOP_UNIVPLL_D2		15
+#define CLK_TOP_UNIVPLL_D3		16
+#define CLK_TOP_UNIVPLL_D5		17
+#define CLK_TOP_UNIVPLL_D7		18
+#define CLK_TOP_UNIVPLL_D26		19
+#define CLK_TOP_UNIVPLL1_D2		20
+#define CLK_TOP_UNIVPLL1_D4		21
+#define CLK_TOP_UNIVPLL1_D8		22
+#define CLK_TOP_UNIVPLL2_D2		23
+#define CLK_TOP_UNIVPLL2_D4		24
+#define CLK_TOP_UNIVPLL2_D8		25
+#define CLK_TOP_UNIVPLL3_D2		26
+#define CLK_TOP_UNIVPLL3_D4		27
+#define CLK_TOP_UNIVPLL3_D8		28
+#define CLK_TOP_MSDCPLL_D2		29
+#define CLK_TOP_MSDCPLL_D4		30
+#define CLK_TOP_MMPLL_D2		31
+#define CLK_TOP_AXI_SEL			32
+#define CLK_TOP_MM_SEL			33
+#define CLK_TOP_PWM_SEL			34
+#define CLK_TOP_VDEC_SEL		35
+#define CLK_TOP_MFG_SEL			36
+#define CLK_TOP_CAMTG_SEL		37
+#define CLK_TOP_UART_SEL		38
+#define CLK_TOP_SPI0_SEL		39
+#define CLK_TOP_USB20_SEL		40
+#define CLK_TOP_MSDC30_0_SEL		41
+#define CLK_TOP_MSDC30_1_SEL		42
+#define CLK_TOP_MSDC30_2_SEL		43
+#define CLK_TOP_AUDIO_SEL		44
+#define CLK_TOP_AUDINTBUS_SEL		45
+#define CLK_TOP_MSDC30_3_SEL		46
+#define CLK_TOP_AXISEL_D4		47
+#define CLK_TOP_NR			48
+
+/* INFRACFG */
+#define CLK_INFRA_DBGCLK		0
+#define CLK_INFRA_SMI			1
+#define CLK_INFRA_AUDIO			2
+#define CLK_INFRA_EFUSE			3
+#define CLK_INFRA_L2C_SRAM		4
+#define CLK_INFRA_M4U			5
+#define CLK_INFRA_TRNG			6
+#define CLK_INFRA_CPUM			7
+#define CLK_INFRA_KP			8
+#define CLK_INFRA_CCIF0			9
+#define CLK_INFRA_PMICWRAP		10
+#define CLK_INFRA_NR			11
+
+/* PERICFG */
+#define CLK_PERI_NFI			0
+#define CLK_PERI_THERM			1
+#define CLK_PERI_PWM1			2
+#define CLK_PERI_PWM2			3
+#define CLK_PERI_PWM3			4
+#define CLK_PERI_PWM4			5
+#define CLK_PERI_PWM5			6
+#define CLK_PERI_PWM6			7
+#define CLK_PERI_PWM7			8
+#define CLK_PERI_PWM			9
+#define CLK_PERI_USB0			10
+#define CLK_PERI_AP_DMA			11
+#define CLK_PERI_MSDC30_0		12
+#define CLK_PERI_MSDC30_1		13
+#define CLK_PERI_MSDC30_2		14
+#define CLK_PERI_NLI			15
+#define CLK_PERI_UART0			16
+#define CLK_PERI_UART1			17
+#define CLK_PERI_UART2			18
+#define CLK_PERI_UART3			19
+#define CLK_PERI_BTIF			20
+#define CLK_PERI_I2C0			21
+#define CLK_PERI_I2C1			22
+#define CLK_PERI_I2C2			23
+#define CLK_PERI_AUXADC			24
+#define CLK_PERI_SPI0			25
+#define CLK_PERI_MSDC30_3		26
+#define CLK_PERI_NR			27
+
+#endif /* _DT_BINDINGS_CLK_MT6592_H */
