@@ -9,6 +9,7 @@
 #include <dt-bindings/interrupt-controller/irq.h>
 #include <dt-bindings/interrupt-controller/arm-gic.h>
 #include <dt-bindings/clock/mt6592-clk.h>
+#include <dt-bindings/pinctrl/mt6592-pinfunc.h>
 #include <dt-bindings/phy/phy.h>
 
 / {
@@ -129,10 +130,26 @@
 		#clock-cells = <1>;
 	};
 
+	syscfg_pctl_a: syscfg@10005000 {
+		compatible = "mediatek,mt6592-pctl-a-syscfg", "syscon";
+		reg = <0x10005000 0x1000>;
+	};
+
 	watchdog: watchdog@10007000 {
 		compatible = "mediatek,mt6589-wdt";
 		reg = <0x10007000 0x100>;
 		interrupts = <GIC_SPI 120 IRQ_TYPE_EDGE_FALLING>;
+	};
+
+	pio: pinctrl@1000b000 {
+		compatible = "mediatek,mt6592-pinctrl";
+		reg = <0x1000b000 0x1000>;
+		mediatek,pctl-regmap = <&syscfg_pctl_a>;
+		gpio-controller;
+		#gpio-cells = <2>;
+		interrupt-controller;
+		#interrupt-cells = <2>;
+		interrupts = <GIC_SPI 145 IRQ_TYPE_LEVEL_HIGH>;
 	};
 
 	sysirq: interrupt-controller@10200220 {
@@ -288,5 +305,38 @@
 			 <&topckgen CLK_TOP_AXI_SEL>;
 		clock-names = "source", "hclk";
 		status = "disabled";
+	};
+};
+
+&pio {
+	i2c0_pins_a: i2c0-default {
+		pins-i2c0 {
+			pinmux = <MT6592_PIN_84_SDA0_FUNC_SDA0>,
+				 <MT6592_PIN_85_SCL0_FUNC_SCL0>;
+			bias-disable;
+		};
+	};
+
+	i2c1_pins_a: i2c1-default {
+		pins-i2c1 {
+			pinmux = <MT6592_PIN_86_SDA1_FUNC_SDA1>,
+				 <MT6592_PIN_87_SCL1_FUNC_SCL1>;
+			bias-disable;
+		};
+	};
+
+	i2c2_pins_a: i2c2-default {
+		pins-i2c2 {
+			pinmux = <MT6592_PIN_88_SDA2_FUNC_SDA2>,
+				 <MT6592_PIN_89_SCL2_FUNC_SCL2>;
+			bias-disable;
+		};
+	};
+
+	uart0_pins_a: uart0-default {
+		pins-uart0 {
+			pinmux = <MT6592_PIN_108_URXD0_FUNC_URXD0>,
+				 <MT6592_PIN_109_UTXD0_FUNC_UTXD0>;
+		};
 	};
 };
