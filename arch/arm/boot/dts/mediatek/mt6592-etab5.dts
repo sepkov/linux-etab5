@@ -17,9 +17,9 @@
 		linux,initrd-end = <0x843e8000>;
 	};
 
-	memory {
+	memory@80000000 {
 		device_type = "memory";
-		reg = <0x80000000 0x40000000>;
+		reg = <0x80000000 0x7cc00000>;
 	};
 
 	framebuffer@fcd00000 {
