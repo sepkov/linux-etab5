@@ -118,6 +118,13 @@ config PINCTRL_MT8135
 	default MACH_MT8135
 	select PINCTRL_MTK
 
+config PINCTRL_MT6592
+	bool "MediaTek MT6592 pin control"
+	depends on (ARCH_MEDIATEK && ARM) || COMPILE_TEST
+	depends on OF
+	default ARCH_MEDIATEK && ARM
+	select PINCTRL_MTK
+
 config PINCTRL_MT8127
 	tristate "MediaTek MT8127 pin control"
 	depends on MACH_MT8127 || COMPILE_TEST
