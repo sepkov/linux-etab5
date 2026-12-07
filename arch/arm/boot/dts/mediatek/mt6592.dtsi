@@ -3,10 +3,13 @@
  * Copyright (c) 2014 MediaTek Inc.
  * Author: Howard Chen <ibanezchen@gmail.com>
  *
+ * MT6592 SoC Device Tree (verified against MT6592 platform headers)
  */
 
 #include <dt-bindings/interrupt-controller/irq.h>
 #include <dt-bindings/interrupt-controller/arm-gic.h>
+#include <dt-bindings/clock/mt6592-clk.h>
+#include <dt-bindings/phy/phy.h>
 
 / {
 	#address-cells = <1>;
@@ -18,72 +21,117 @@
 		#address-cells = <1>;
 		#size-cells = <0>;
 
-		cpu@0 {
+		cpu0: cpu@0 {
 			device_type = "cpu";
 			compatible = "arm,cortex-a7";
 			reg = <0x0>;
+			clock-frequency = <1300000000>;
 		};
-		cpu@1 {
+
+		cpu1: cpu@1 {
 			device_type = "cpu";
 			compatible = "arm,cortex-a7";
 			reg = <0x1>;
+			clock-frequency = <1300000000>;
 		};
-		cpu@2 {
+
+		cpu2: cpu@2 {
 			device_type = "cpu";
 			compatible = "arm,cortex-a7";
 			reg = <0x2>;
+			clock-frequency = <1300000000>;
 		};
-		cpu@3 {
+
+		cpu3: cpu@3 {
 			device_type = "cpu";
 			compatible = "arm,cortex-a7";
 			reg = <0x3>;
+			clock-frequency = <1300000000>;
 		};
-		cpu@4 {
+
+		cpu4: cpu@4 {
 			device_type = "cpu";
 			compatible = "arm,cortex-a7";
 			reg = <0x4>;
+			clock-frequency = <1300000000>;
 		};
-		cpu@5 {
+
+		cpu5: cpu@5 {
 			device_type = "cpu";
 			compatible = "arm,cortex-a7";
 			reg = <0x5>;
+			clock-frequency = <1300000000>;
 		};
-		cpu@6 {
+
+		cpu6: cpu@6 {
 			device_type = "cpu";
 			compatible = "arm,cortex-a7";
 			reg = <0x6>;
+			clock-frequency = <1300000000>;
 		};
-		cpu@7 {
+
+		cpu7: cpu@7 {
 			device_type = "cpu";
 			compatible = "arm,cortex-a7";
 			reg = <0x7>;
+			clock-frequency = <1300000000>;
 		};
 	};
 
-	system_clk: dummy13m {
+	system_clk: oscillator-13m {
 		compatible = "fixed-clock";
+		#clock-cells = <0>;
 		clock-frequency = <13000000>;
-		#clock-cells = <0>;
+		clock-output-names = "clk13m";
 	};
 
-	rtc_clk: dummy32k {
+	rtc32k: oscillator-32k {
 		compatible = "fixed-clock";
+		#clock-cells = <0>;
 		clock-frequency = <32000>;
-		#clock-cells = <0>;
+		clock-output-names = "rtc32k";
 	};
 
-	uart_clk: dummy26m {
+	clk26m: oscillator-26m {
 		compatible = "fixed-clock";
-		clock-frequency = <26000000>;
 		#clock-cells = <0>;
+		clock-frequency = <26000000>;
+		clock-output-names = "clk26m";
 	};
 
-	timer: timer@10008000 {
-		compatible = "mediatek,mt6577-timer";
-		reg = <0x10008000 0x80>;
-		interrupts = <GIC_SPI 144 IRQ_TYPE_LEVEL_LOW>;
-		clocks = <&system_clk>, <&rtc_clk>;
-		clock-names = "system-clk", "rtc-clk";
+	timer {
+		compatible = "arm,armv7-timer";
+		interrupt-parent = <&gic>;
+		interrupts = <GIC_PPI 13 (GIC_CPU_MASK_SIMPLE(8) | IRQ_TYPE_LEVEL_HIGH)>,
+			     <GIC_PPI 14 (GIC_CPU_MASK_SIMPLE(8) | IRQ_TYPE_LEVEL_HIGH)>,
+			     <GIC_PPI 11 (GIC_CPU_MASK_SIMPLE(8) | IRQ_TYPE_LEVEL_HIGH)>,
+			     <GIC_PPI 10 (GIC_CPU_MASK_SIMPLE(8) | IRQ_TYPE_LEVEL_HIGH)>;
+		clock-frequency = <13000000>;
+		arm,cpu-registers-not-fw-configured;
+	};
+
+	topckgen: syscon@10000000 {
+		compatible = "mediatek,mt6592-topckgen", "syscon";
+		reg = <0x10000000 0x1000>;
+		#clock-cells = <1>;
+	};
+
+	infracfg: syscon@10001000 {
+		compatible = "mediatek,mt6592-infracfg", "syscon";
+		reg = <0x10001000 0x1000>;
+		#clock-cells = <1>;
+	};
+
+	pericfg: syscon@10003000 {
+		compatible = "mediatek,mt6592-pericfg", "syscon";
+		reg = <0x10003000 0x1000>;
+		#clock-cells = <1>;
+	};
+
+	watchdog: watchdog@10007000 {
+		compatible = "mediatek,mt6589-wdt";
+		reg = <0x10007000 0x100>;
+		interrupts = <GIC_SPI 120 IRQ_TYPE_EDGE_FALLING>;
 	};
 
 	sysirq: interrupt-controller@10200220 {
@@ -94,44 +142,150 @@
 		reg = <0x10200220 0x1c>;
 	};
 
+	apmixedsys: syscon@10209000 {
+		compatible = "mediatek,mt6592-apmixedsys", "syscon";
+		reg = <0x10209000 0x1000>;
+		#clock-cells = <1>;
+	};
+
 	gic: interrupt-controller@10211000 {
 		compatible = "arm,cortex-a7-gic";
 		interrupt-controller;
 		#interrupt-cells = <3>;
 		interrupt-parent = <&gic>;
 		reg = <0x10211000 0x1000>,
-		      <0x10212000 0x1000>;
+		      <0x10212000 0x2000>,
+		      <0x10214000 0x2000>,
+		      <0x10216000 0x2000>;
 	};
 
 	uart0: serial@11002000 {
 		compatible = "mediatek,mt6577-uart";
 		reg = <0x11002000 0x400>;
-		interrupts = <GIC_SPI 51 IRQ_TYPE_LEVEL_LOW>;
-		clocks = <&uart_clk>;
+		interrupts = <GIC_SPI 83 IRQ_TYPE_LEVEL_LOW>;
+		clocks = <&clk26m>, <&pericfg CLK_PERI_UART0>;
+		clock-names = "baud", "bus";
 		status = "disabled";
 	};
 
 	uart1: serial@11003000 {
 		compatible = "mediatek,mt6577-uart";
 		reg = <0x11003000 0x400>;
-		interrupts = <GIC_SPI 52 IRQ_TYPE_LEVEL_LOW>;
-		clocks = <&uart_clk>;
+		interrupts = <GIC_SPI 84 IRQ_TYPE_LEVEL_LOW>;
+		clocks = <&clk26m>, <&pericfg CLK_PERI_UART1>;
+		clock-names = "baud", "bus";
 		status = "disabled";
 	};
 
 	uart2: serial@11004000 {
 		compatible = "mediatek,mt6577-uart";
 		reg = <0x11004000 0x400>;
-		interrupts = <GIC_SPI 53 IRQ_TYPE_LEVEL_LOW>;
-		clocks = <&uart_clk>;
+		interrupts = <GIC_SPI 85 IRQ_TYPE_LEVEL_LOW>;
+		clocks = <&clk26m>, <&pericfg CLK_PERI_UART2>;
+		clock-names = "baud", "bus";
 		status = "disabled";
 	};
 
 	uart3: serial@11005000 {
 		compatible = "mediatek,mt6577-uart";
 		reg = <0x11005000 0x400>;
-		interrupts = <GIC_SPI 54 IRQ_TYPE_LEVEL_LOW>;
-		clocks = <&uart_clk>;
+		interrupts = <GIC_SPI 86 IRQ_TYPE_LEVEL_LOW>;
+		clocks = <&clk26m>, <&pericfg CLK_PERI_UART3>;
+		clock-names = "baud", "bus";
+		status = "disabled";
+	};
+
+	i2c0: i2c@11007000 {
+		compatible = "mediatek,mt6577-i2c";
+		reg = <0x11007000 0x70>,
+		      <0x11000200 0x80>;
+		interrupts = <GIC_SPI 76 IRQ_TYPE_LEVEL_LOW>;
+		clock-div = <16>;
+		clocks = <&pericfg CLK_PERI_I2C0>,
+			 <&pericfg CLK_PERI_AP_DMA>;
+		clock-names = "main", "dma";
+		#address-cells = <1>;
+		#size-cells = <0>;
+		status = "disabled";
+	};
+
+	i2c1: i2c@11008000 {
+		compatible = "mediatek,mt6577-i2c";
+		reg = <0x11008000 0x70>,
+		      <0x11000280 0x80>;
+		interrupts = <GIC_SPI 77 IRQ_TYPE_LEVEL_LOW>;
+		clock-div = <16>;
+		clocks = <&pericfg CLK_PERI_I2C1>,
+			 <&pericfg CLK_PERI_AP_DMA>;
+		clock-names = "main", "dma";
+		#address-cells = <1>;
+		#size-cells = <0>;
+		status = "disabled";
+	};
+
+	i2c2: i2c@11009000 {
+		compatible = "mediatek,mt6577-i2c";
+		reg = <0x11009000 0x70>,
+		      <0x11000300 0x80>;
+		interrupts = <GIC_SPI 78 IRQ_TYPE_LEVEL_LOW>;
+		clock-div = <16>;
+		clocks = <&pericfg CLK_PERI_I2C2>,
+			 <&pericfg CLK_PERI_AP_DMA>;
+		clock-names = "main", "dma";
+		#address-cells = <1>;
+		#size-cells = <0>;
+		status = "disabled";
+	};
+
+	usb0: usb@11200000 {
+		compatible = "mediatek,mtk-musb";
+		reg = <0x11200000 0x1000>;
+		interrupts = <GIC_SPI 64 IRQ_TYPE_LEVEL_LOW>;
+		interrupt-names = "mc";
+		phys = <&u2port0 PHY_TYPE_USB2>;
+		dr_mode = "peripheral";
+		clocks = <&pericfg CLK_PERI_USB0>,
+			 <&pericfg CLK_PERI_USB0>,
+			 <&apmixedsys CLK_APMIXED_UNIVPLL_USB48M>;
+		clock-names = "main", "mcu", "univpll";
+		status = "disabled";
+	};
+
+	u2phy: t-phy@11210e00 {
+		compatible = "mediatek,mt6592-tphy";
+		reg = <0x11210e00 0x200>;
+		#address-cells = <1>;
+		#size-cells = <1>;
+		ranges;
+		mediatek,src-ref-clk-mhz = <48>;
+		mediatek,src-coef = <28>;
+		status = "disabled";
+
+		u2port0: usb-phy@11210800 {
+			reg = <0x11210800 0x100>;
+			clocks = <&apmixedsys CLK_APMIXED_UNIVPLL_USB48M>;
+			clock-names = "ref";
+			#phy-cells = <1>;
+		};
+	};
+
+	mmc0: mmc@11230000 {
+		compatible = "mediatek,mt8135-mmc";
+		reg = <0x11230000 0x1000>;
+		interrupts = <GIC_SPI 71 IRQ_TYPE_LEVEL_LOW>;
+		clocks = <&pericfg CLK_PERI_MSDC30_0>,
+			 <&topckgen CLK_TOP_AXI_SEL>;
+		clock-names = "source", "hclk";
+		status = "disabled";
+	};
+
+	mmc1: mmc@11240000 {
+		compatible = "mediatek,mt8135-mmc";
+		reg = <0x11240000 0x1000>;
+		interrupts = <GIC_SPI 72 IRQ_TYPE_LEVEL_LOW>;
+		clocks = <&pericfg CLK_PERI_MSDC30_1>,
+			 <&topckgen CLK_TOP_AXI_SEL>;
+		clock-names = "source", "hclk";
 		status = "disabled";
 	};
 };
