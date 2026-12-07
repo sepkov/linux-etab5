@@ -2144,12 +2144,12 @@ static irqreturn_t pwrap_interrupt(int irqno, void *dev_id)
 	struct pmic_wrapper *wrp = dev_id;
 
 	rdata = pwrap_readl(wrp, PWRAP_INT_FLG);
-	dev_err(wrp->dev, "unexpected interrupt int=0x%x\n", rdata);
+	dev_err_ratelimited(wrp->dev, "unexpected interrupt int=0x%x\n", rdata);
 	pwrap_writel(wrp, 0xffffffff, PWRAP_INT_CLR);
 
 	if (HAS_CAP(wrp->master->caps, PWRAP_CAP_INT1_EN)) {
 		rdata = pwrap_readl(wrp, PWRAP_INT1_FLG);
-		dev_err(wrp->dev, "unexpected interrupt int1=0x%x\n", rdata);
+		dev_err_ratelimited(wrp->dev, "unexpected interrupt int1=0x%x\n", rdata);
 		pwrap_writel(wrp, 0xffffffff, PWRAP_INT1_CLR);
 	}
 
@@ -2272,6 +2272,19 @@ static const struct pmic_wrapper_type pwrap_mt2701 = {
 	.int1_en_all = 0,
 	.spi_w = PWRAP_MAN_CMD_SPI_WRITE_NEW,
 	.wdt_src = PWRAP_WDT_SRC_MASK_ALL,
+	.caps = PWRAP_CAP_RESET | PWRAP_CAP_DCM,
+	.init_reg_clock = pwrap_mt2701_init_reg_clock,
+	.init_soc_specific = pwrap_mt2701_init_soc_specific,
+};
+
+static const struct pmic_wrapper_type pwrap_mt6592 = {
+	.regs = mt2701_regs,
+	.type = PWRAP_MT2701,
+	.arb_en_all = 0x3f,
+	.int_en_all = ~(u32)(BIT(31) | BIT(2) | BIT(1)),
+	.int1_en_all = 0,
+	.spi_w = PWRAP_MAN_CMD_SPI_WRITE_NEW,
+	.wdt_src = PWRAP_WDT_SRC_MASK_NO_STAUPD,
 	.caps = PWRAP_CAP_RESET | PWRAP_CAP_DCM,
 	.init_reg_clock = pwrap_mt2701_init_reg_clock,
 	.init_soc_specific = pwrap_mt2701_init_soc_specific,
@@ -2446,6 +2459,7 @@ static const struct pmic_wrapper_type pwrap_mt8186 = {
 
 static const struct of_device_id of_pwrap_match_tbl[] = {
 	{ .compatible = "mediatek,mt2701-pwrap", .data = &pwrap_mt2701 },
+	{ .compatible = "mediatek,mt6592-pwrap", .data = &pwrap_mt6592 },
 	{ .compatible = "mediatek,mt6765-pwrap", .data = &pwrap_mt6765 },
 	{ .compatible = "mediatek,mt6779-pwrap", .data = &pwrap_mt6779 },
 	{ .compatible = "mediatek,mt6795-pwrap", .data = &pwrap_mt6795 },
@@ -2570,6 +2584,7 @@ static int pwrap_probe(struct platform_device *pdev)
 	else
 		pwrap_writel(wrp, 0x1, PWRAP_TIMER_EN);
 
+	pwrap_writel(wrp, 0xffffffff, PWRAP_INT_CLR);
 	pwrap_writel(wrp, wrp->master->int_en_all, PWRAP_INT_EN);
 	/*
 	 * We add INT1 interrupt to handle starvation and request exception
