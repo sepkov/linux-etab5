@@ -1570,7 +1570,7 @@ static const struct mtk_phy_pdata mt8195_pdata = {
 
 static const struct mtk_phy_pdata mt6592_pdata = {
 	.force_device_vbus = true,
-	.slew_ref_clock_mhz = 48,
+	.slew_ref_clock_mhz = 26,
 	.slew_rate_coefficient = 28,
 	.version = MTK_PHY_V1,
 };
