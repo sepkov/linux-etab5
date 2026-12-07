@@ -6,6 +6,7 @@
 
 #include <linux/clk-provider.h>
 #include <linux/mod_devicetable.h>
+#include <linux/module.h>
 #include <linux/platform_device.h>
 
 #include "clk-gate.h"
@@ -68,21 +69,57 @@ static const struct mtk_gate apmixed_gates[] = {
 		 &univpll_con0_regs, 26, &mtk_clk_gate_ops_no_setclr_inv),
 };
 
-static int mtk_apmixedsys_init(struct platform_device *pdev)
+static int clk_mt6592_apmixed_probe(struct platform_device *pdev)
 {
 	struct clk_hw_onecell_data *clk_data;
 	struct device_node *node = pdev->dev.of_node;
+	int ret;
 
 	clk_data = mtk_alloc_clk_data(CLK_APMIXED_NR);
 	if (!clk_data)
 		return -ENOMEM;
 
-	mtk_clk_register_plls(&pdev->dev, apmixed_plls, ARRAY_SIZE(apmixed_plls),
-			      clk_data);
-	mtk_clk_register_gates(&pdev->dev, node, apmixed_gates,
-			       ARRAY_SIZE(apmixed_gates), clk_data);
+	ret = mtk_clk_register_plls(&pdev->dev, apmixed_plls,
+				    ARRAY_SIZE(apmixed_plls), clk_data);
+	if (ret)
+		goto free_clk_data;
 
-	return of_clk_add_hw_provider(node, of_clk_hw_onecell_get, clk_data);
+	ret = mtk_clk_register_gates(&pdev->dev, node, apmixed_gates,
+				     ARRAY_SIZE(apmixed_gates), clk_data);
+	if (ret)
+		goto unregister_plls;
+
+	ret = of_clk_add_hw_provider(node, of_clk_hw_onecell_get, clk_data);
+	if (ret)
+		goto unregister_gates;
+
+	platform_set_drvdata(pdev, clk_data);
+
+	return 0;
+
+unregister_gates:
+	mtk_clk_unregister_gates(apmixed_gates, ARRAY_SIZE(apmixed_gates),
+				 clk_data);
+unregister_plls:
+	mtk_clk_unregister_plls(apmixed_plls, ARRAY_SIZE(apmixed_plls),
+				clk_data);
+free_clk_data:
+	mtk_free_clk_data(clk_data);
+
+	return ret;
+}
+
+static void clk_mt6592_apmixed_remove(struct platform_device *pdev)
+{
+	struct device_node *node = pdev->dev.of_node;
+	struct clk_hw_onecell_data *clk_data = platform_get_drvdata(pdev);
+
+	of_clk_del_provider(node);
+	mtk_clk_unregister_gates(apmixed_gates, ARRAY_SIZE(apmixed_gates),
+				 clk_data);
+	mtk_clk_unregister_plls(apmixed_plls, ARRAY_SIZE(apmixed_plls),
+				clk_data);
+	mtk_free_clk_data(clk_data);
 }
 
 /* ---------------- TOPCKGEN (0x10000000) ---------------- */
@@ -217,28 +254,14 @@ static const struct mtk_composite top_muxes[] = {
 		 0x0080, 16, 3, 23),
 };
 
-static int mtk_topckgen_init(struct platform_device *pdev)
-{
-	struct clk_hw_onecell_data *clk_data;
-	void __iomem *base;
-	struct device_node *node = pdev->dev.of_node;
-
-	base = devm_platform_ioremap_resource(pdev, 0);
-	if (IS_ERR(base))
-		return PTR_ERR(base);
-
-	clk_data = mtk_alloc_clk_data(CLK_TOP_NR);
-	if (!clk_data)
-		return -ENOMEM;
-
-	mtk_clk_register_factors(top_fixed_divs, ARRAY_SIZE(top_fixed_divs),
-				 clk_data);
-	mtk_clk_register_composites(&pdev->dev, top_muxes,
-				    ARRAY_SIZE(top_muxes), base,
-				    &mt6592_clk_lock, clk_data);
-
-	return of_clk_add_hw_provider(node, of_clk_hw_onecell_get, clk_data);
-}
+static const struct mtk_clk_desc topck_desc = {
+	.factor_clks = top_fixed_divs,
+	.num_factor_clks = ARRAY_SIZE(top_fixed_divs),
+	.composite_clks = top_muxes,
+	.num_composite_clks = ARRAY_SIZE(top_muxes),
+	.clk_lock = &mt6592_clk_lock,
+	.shared_io = true,
+};
 
 /* ---------------- INFRACFG (0x10001000) ---------------- */
 
@@ -265,20 +288,19 @@ static const struct mtk_gate infra_clks[] = {
 	GATE_INFRA(CLK_INFRA_PMICWRAP, "infra_pmicwrap", "axi_sel", 23),
 };
 
-static int mtk_infracfg_init(struct platform_device *pdev)
-{
-	struct clk_hw_onecell_data *clk_data;
-	struct device_node *node = pdev->dev.of_node;
+static u16 infrasys_rst_ofs[] = { 0x30, 0x34 };
 
-	clk_data = mtk_alloc_clk_data(CLK_INFRA_NR);
-	if (!clk_data)
-		return -ENOMEM;
+static const struct mtk_clk_rst_desc infra_rst_desc = {
+	.version = MTK_RST_SIMPLE,
+	.rst_bank_ofs = infrasys_rst_ofs,
+	.rst_bank_nr = ARRAY_SIZE(infrasys_rst_ofs),
+};
 
-	mtk_clk_register_gates(&pdev->dev, node, infra_clks,
-			       ARRAY_SIZE(infra_clks), clk_data);
-
-	return of_clk_add_hw_provider(node, of_clk_hw_onecell_get, clk_data);
-}
+static const struct mtk_clk_desc infra_desc = {
+	.clks = infra_clks,
+	.num_clks = ARRAY_SIZE(infra_clks),
+	.rst_desc = &infra_rst_desc,
+};
 
 /* ---------------- PERICFG (0x10003000) ---------------- */
 
@@ -321,60 +343,61 @@ static const struct mtk_gate peri_clks[] = {
 	GATE_PERI(CLK_PERI_MSDC30_3, "peri_msdc30_3", "msdc30_3_sel", 26),
 };
 
-static int mtk_pericfg_init(struct platform_device *pdev)
-{
-	struct clk_hw_onecell_data *clk_data;
-	struct device_node *node = pdev->dev.of_node;
+static const struct mtk_clk_desc peri_desc = {
+	.clks = peri_clks,
+	.num_clks = ARRAY_SIZE(peri_clks),
+};
 
-	clk_data = mtk_alloc_clk_data(CLK_PERI_NR);
-	if (!clk_data)
-		return -ENOMEM;
-
-	mtk_clk_register_gates(&pdev->dev, node, peri_clks,
-			       ARRAY_SIZE(peri_clks), clk_data);
-
-	return of_clk_add_hw_provider(node, of_clk_hw_onecell_get, clk_data);
-}
+static const struct of_device_id of_match_clk_mt6592_apmixed[] = {
+	{ .compatible = "mediatek,mt6592-apmixedsys" },
+	{ /* sentinel */ }
+};
+MODULE_DEVICE_TABLE(of, of_match_clk_mt6592_apmixed);
 
 static const struct of_device_id of_match_clk_mt6592[] = {
-	{ .compatible = "mediatek,mt6592-apmixedsys", .data = mtk_apmixedsys_init },
-	{ .compatible = "mediatek,mt6592-topckgen",   .data = mtk_topckgen_init },
-	{ .compatible = "mediatek,mt6592-infracfg",   .data = mtk_infracfg_init },
-	{ .compatible = "mediatek,mt6592-pericfg",    .data = mtk_pericfg_init },
+	{ .compatible = "mediatek,mt6592-topckgen", .data = &topck_desc },
+	{ .compatible = "mediatek,mt6592-infracfg", .data = &infra_desc },
+	{ .compatible = "mediatek,mt6592-pericfg",  .data = &peri_desc },
 	{ /* sentinel */ }
 };
 MODULE_DEVICE_TABLE(of, of_match_clk_mt6592);
 
-static int clk_mt6592_probe(struct platform_device *pdev)
-{
-	int (*clk_init)(struct platform_device *);
-	int r;
-
-	clk_init = of_device_get_match_data(&pdev->dev);
-	if (!clk_init)
-		return -EINVAL;
-
-	r = clk_init(pdev);
-	if (r)
-		dev_err(&pdev->dev, "could not register clock provider %s: %d\n",
-			pdev->name, r);
-
-	return r;
-}
+static struct platform_driver clk_mt6592_apmixed_drv = {
+	.probe = clk_mt6592_apmixed_probe,
+	.remove = clk_mt6592_apmixed_remove,
+	.driver = {
+		.name = "clk-mt6592-apmixed",
+		.of_match_table = of_match_clk_mt6592_apmixed,
+	},
+};
 
 static struct platform_driver clk_mt6592_drv = {
-	.probe = clk_mt6592_probe,
+	.probe = mtk_clk_simple_probe,
+	.remove = mtk_clk_simple_remove,
 	.driver = {
 		.name = "clk-mt6592",
 		.of_match_table = of_match_clk_mt6592,
 	},
 };
 
+static struct platform_driver * const clk_mt6592_drivers[] = {
+	&clk_mt6592_apmixed_drv,
+	&clk_mt6592_drv,
+};
+
 static int __init clk_mt6592_init(void)
 {
-	return platform_driver_register(&clk_mt6592_drv);
+	return platform_register_drivers(clk_mt6592_drivers,
+					 ARRAY_SIZE(clk_mt6592_drivers));
 }
 arch_initcall(clk_mt6592_init);
+
+static void __exit clk_mt6592_exit(void)
+{
+	platform_unregister_drivers(clk_mt6592_drivers,
+				      ARRAY_SIZE(clk_mt6592_drivers));
+}
+module_exit(clk_mt6592_exit);
 
 MODULE_DESCRIPTION("MediaTek MT6592 clock driver");
 MODULE_LICENSE("GPL");
