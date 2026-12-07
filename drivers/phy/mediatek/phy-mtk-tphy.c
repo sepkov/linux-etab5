@@ -74,6 +74,8 @@
 #define PA6_RG_U2_SQTH		GENMASK(3, 0)
 
 #define U3P_U2PHYACR4		0x020
+#define P2C_RG_USB20_DM_100K_EN		BIT(17)
+#define P2C_RG_USB20_DP_100K_EN		BIT(16)
 #define P2C_RG_USB20_GPIO_CTL		BIT(9)
 #define P2C_USB20_GPIO_MODE		BIT(8)
 #define P2C_U2_GPIO_CTR_MSK	(P2C_RG_USB20_GPIO_CTL | P2C_USB20_GPIO_MODE)
@@ -111,9 +113,14 @@
 
 #define U3P_U2PHYDTM1		0x06C
 #define P2C_RG_UART_EN			BIT(16)
+#define P2C_FORCE_VBUSVALID		BIT(13)
+#define P2C_FORCE_SESSEND		BIT(12)
+#define P2C_FORCE_BVALID		BIT(11)
+#define P2C_FORCE_AVALID		BIT(10)
 #define P2C_FORCE_IDDIG		BIT(9)
 #define P2C_RG_VBUSVALID		BIT(5)
 #define P2C_RG_SESSEND			BIT(4)
+#define P2C_RG_BVALID			BIT(3)
 #define P2C_RG_AVALID			BIT(2)
 #define P2C_RG_IDDIG			BIT(1)
 
@@ -293,6 +300,7 @@ struct mtk_phy_pdata {
 	bool sw_efuse_supported;
 	u8 slew_ref_clock_mhz;
 	u8 slew_rate_coefficient;
+	bool force_device_vbus;
 	enum mtk_phy_version version;
 };
 
@@ -839,6 +847,9 @@ static void u2_phy_instance_init(struct mtk_tphy *tphy,
 	mtk_phy_clear_bits(com + U3P_USBPHYACR5, PA5_RG_U2_HS_100U_U3_EN);
 
 	mtk_phy_clear_bits(com + U3P_U2PHYACR4, P2C_U2_GPIO_CTR_MSK);
+	if (tphy->pdata->force_device_vbus)
+		mtk_phy_clear_bits(com + U3P_U2PHYACR4,
+				   P2C_RG_USB20_DP_100K_EN | P2C_RG_USB20_DM_100K_EN);
 
 	if (tphy->pdata->avoid_rx_sen_degradation) {
 		if (!index) {
@@ -934,6 +945,12 @@ static void u2_phy_instance_set_mode(struct mtk_tphy *tphy,
 	switch (mode) {
 	case PHY_MODE_USB_DEVICE:
 		tmp |= P2C_FORCE_IDDIG | P2C_RG_IDDIG;
+		if (tphy->pdata->force_device_vbus) {
+			tmp &= ~P2C_RG_SESSEND;
+			tmp |= P2C_RG_VBUSVALID | P2C_RG_BVALID | P2C_RG_AVALID |
+			       P2C_FORCE_VBUSVALID | P2C_FORCE_SESSEND |
+			       P2C_FORCE_BVALID | P2C_FORCE_AVALID;
+		}
 		break;
 	case PHY_MODE_USB_HOST:
 		tmp |= P2C_FORCE_IDDIG;
@@ -1551,7 +1568,15 @@ static const struct mtk_phy_pdata mt8195_pdata = {
 	.version = MTK_PHY_V3,
 };
 
+static const struct mtk_phy_pdata mt6592_pdata = {
+	.force_device_vbus = true,
+	.slew_ref_clock_mhz = 48,
+	.slew_rate_coefficient = 28,
+	.version = MTK_PHY_V1,
+};
+
 static const struct of_device_id mtk_tphy_id_table[] = {
+	{ .compatible = "mediatek,mt6592-tphy", .data = &mt6592_pdata },
 	{ .compatible = "mediatek,mt2701-u3phy", .data = &tphy_v1_pdata },
 	{ .compatible = "mediatek,mt2712-u3phy", .data = &tphy_v2_pdata },
 	{ .compatible = "mediatek,mt8173-u3phy", .data = &mt8173_pdata },
