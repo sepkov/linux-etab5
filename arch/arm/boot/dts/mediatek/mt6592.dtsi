@@ -122,6 +122,7 @@
 		compatible = "mediatek,mt6592-infracfg", "syscon";
 		reg = <0x10001000 0x1000>;
 		#clock-cells = <1>;
+		#reset-cells = <1>;
 	};
 
 	pericfg: syscon@10003000 {
@@ -150,6 +151,19 @@
 		interrupt-controller;
 		#interrupt-cells = <2>;
 		interrupts = <GIC_SPI 145 IRQ_TYPE_LEVEL_HIGH>;
+	};
+
+	pwrap: pwrap@1000d000 {
+		compatible = "mediatek,mt6592-pwrap";
+		reg = <0x1000d000 0x1000>;
+		reg-names = "pwrap";
+		interrupts = <GIC_SPI 155 IRQ_TYPE_LEVEL_HIGH>;
+		resets = <&infracfg 7>;
+		reset-names = "pwrap";
+		clocks = <&infracfg CLK_INFRA_PMICWRAP>,
+			 <&infracfg CLK_INFRA_PMICWRAP>;
+		clock-names = "spi", "wrap";
+		status = "disabled";
 	};
 
 	sysirq: interrupt-controller@10200220 {
@@ -337,6 +351,38 @@
 		pins-uart0 {
 			pinmux = <MT6592_PIN_108_URXD0_FUNC_URXD0>,
 				 <MT6592_PIN_109_UTXD0_FUNC_UTXD0>;
+		};
+	};
+
+	mmc0_pins_default: mmc0-default {
+		pins-cmd-dat {
+			pinmux = <MT6592_PIN_130_MSDC0_DAT7_FUNC_MSDC0_DAT7>,
+				 <MT6592_PIN_131_MSDC0_DAT6_FUNC_MSDC0_DAT6>,
+				 <MT6592_PIN_132_MSDC0_DAT5_FUNC_MSDC0_DAT5>,
+				 <MT6592_PIN_133_MSDC0_DAT4_FUNC_MSDC0_DAT4>,
+				 <MT6592_PIN_134_MSDC0_RSTB_FUNC_MSDC0_RSTB>,
+				 <MT6592_PIN_135_MSDC0_CMD_FUNC_MSDC0_CMD>,
+				 <MT6592_PIN_136_MSDC0_CLK_FUNC_MSDC0_CLK>,
+				 <MT6592_PIN_137_MSDC0_DAT3_FUNC_MSDC0_DAT3>,
+				 <MT6592_PIN_138_MSDC0_DAT2_FUNC_MSDC0_DAT2>,
+				 <MT6592_PIN_139_MSDC0_DAT1_FUNC_MSDC0_DAT1>,
+				 <MT6592_PIN_140_MSDC0_DAT0_FUNC_MSDC0_DAT0>;
+		};
+	};
+
+	mmc0_pins_uhs: mmc0-uhs {
+		pins-cmd-dat {
+			pinmux = <MT6592_PIN_130_MSDC0_DAT7_FUNC_MSDC0_DAT7>,
+				 <MT6592_PIN_131_MSDC0_DAT6_FUNC_MSDC0_DAT6>,
+				 <MT6592_PIN_132_MSDC0_DAT5_FUNC_MSDC0_DAT5>,
+				 <MT6592_PIN_133_MSDC0_DAT4_FUNC_MSDC0_DAT4>,
+				 <MT6592_PIN_134_MSDC0_RSTB_FUNC_MSDC0_RSTB>,
+				 <MT6592_PIN_135_MSDC0_CMD_FUNC_MSDC0_CMD>,
+				 <MT6592_PIN_136_MSDC0_CLK_FUNC_MSDC0_CLK>,
+				 <MT6592_PIN_137_MSDC0_DAT3_FUNC_MSDC0_DAT3>,
+				 <MT6592_PIN_138_MSDC0_DAT2_FUNC_MSDC0_DAT2>,
+				 <MT6592_PIN_139_MSDC0_DAT1_FUNC_MSDC0_DAT1>,
+				 <MT6592_PIN_140_MSDC0_DAT0_FUNC_MSDC0_DAT0>;
 		};
 	};
 };
