@@ -5,7 +5,9 @@
  */
 
 /dts-v1/;
+#include <dt-bindings/gpio/gpio.h>
 #include "mt6592.dtsi"
+#include "mt6323.dtsi"
 
 / {
 	model = "GeneralMobile E-Tab 5";
@@ -66,7 +68,89 @@
 	status = "okay";
 };
 
+&pwrap {
+	status = "okay";
+};
+
+&pmic {
+	interrupt-parent = <&pio>;
+	interrupts = <25 IRQ_TYPE_LEVEL_HIGH>;
+};
+
+&mt6323_vusb_reg {
+	regulator-always-on;
+};
+
+&mt6323_vmc_reg {
+	regulator-always-on;
+};
+
+&mt6323_vmch_reg {
+	regulator-always-on;
+};
+
+&mt6323_vemc3v3_reg {
+	regulator-always-on;
+};
+
+&mt6323_vgp1_reg {
+	regulator-min-microvolt = <3300000>;
+	regulator-max-microvolt = <3300000>;
+};
+
+&pio {
+	wacom-fwe-hog {
+		gpio-hog;
+		gpios = <16 GPIO_ACTIVE_HIGH>;
+		output-low;
+		line-name = "wacom-fwe";
+	};
+};
+
+&i2c0 {
+	pinctrl-names = "default";
+	pinctrl-0 = <&i2c0_pins_a>;
+	clock-frequency = <100000>;
+	status = "okay";
+
+	digitizer@9 {
+		compatible = "wacom,emr-i2c";
+		reg = <0x09>;
+		interrupt-parent = <&pio>;
+		interrupts = <33 IRQ_TYPE_LEVEL_LOW>;
+		reset-gpios = <&pio 34 GPIO_ACTIVE_LOW>;
+	};
+
+	touchscreen@38 {
+		compatible = "edt,edt-ft5506";
+		reg = <0x38>;
+		interrupt-parent = <&pio>;
+		interrupts = <14 IRQ_TYPE_EDGE_FALLING>;
+		reset-gpios = <&pio 13 GPIO_ACTIVE_LOW>;
+		vcc-supply = <&mt6323_vgp1_reg>;
+		touchscreen-size-x = <1920>;
+		touchscreen-size-y = <1200>;
+	};
+};
+
+&i2c1 {
+	pinctrl-names = "default";
+	pinctrl-0 = <&i2c1_pins_a>;
+	clock-frequency = <100000>;
+	status = "okay";
+};
+
+&i2c2 {
+	pinctrl-names = "default";
+	pinctrl-0 = <&i2c2_pins_a>;
+	clock-frequency = <100000>;
+	status = "okay";
+};
+
 &mmc0 {
+	pinctrl-names = "default", "state_uhs";
+	pinctrl-0 = <&mmc0_pins_default>;
+	pinctrl-1 = <&mmc0_pins_uhs>;
 	bus-width = <8>;
 	max-frequency = <50000000>;
 	cap-mmc-highspeed;
