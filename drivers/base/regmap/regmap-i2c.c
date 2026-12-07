@@ -397,6 +397,11 @@ static const struct regmap_bus *regmap_get_i2c_bus(struct i2c_client *i2c,
 		    (bus->max_raw_read == 0 || bus->max_raw_read > quirks->max_read_len))
 			max_read = quirks->max_read_len;
 
+		if (bus == &regmap_i2c && quirks->max_comb_2nd_msg_len &&
+		    (!max_read || max_read > quirks->max_comb_2nd_msg_len) &&
+		    (bus->max_raw_read == 0 || bus->max_raw_read > quirks->max_comb_2nd_msg_len))
+			max_read = quirks->max_comb_2nd_msg_len;
+
 		if (quirks->max_write_len &&
 		    (bus->max_raw_write == 0 || bus->max_raw_write > quirks->max_write_len))
 			max_write = quirks->max_write_len -
