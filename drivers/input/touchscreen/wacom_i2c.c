@@ -41,6 +41,7 @@
 
 #define WACOM_QUERY_REPORT	3
 #define WACOM_QUERY_SIZE	19
+#define WACOM_DATA_SIZE		10
 
 struct wacom_features {
 	int x_max;
@@ -116,7 +117,7 @@ static irqreturn_t wacom_i2c_irq(int irq, void *dev_id)
 	int error;
 
 	error = i2c_master_recv(wac_i2c->client,
-				wac_i2c->data, sizeof(wac_i2c->data));
+				wac_i2c->data, WACOM_DATA_SIZE);
 	if (error < 0)
 		goto out;
 
