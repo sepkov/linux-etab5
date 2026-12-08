@@ -66,6 +66,14 @@
 		io-channel-names = "voltage";
 		power-supplies = <&bq24196>;
 	};
+
+	backlight: backlight {
+		compatible = "pwm-backlight";
+		pwms = <&bls 0 40000>;
+		brightness-levels = <0 255>;
+		num-interpolated-steps = <255>;
+		default-brightness-level = <128>;
+	};
 };
 
 &watchdog {
@@ -193,5 +201,13 @@
 	non-removable;
 	no-sd;
 	no-sdio;
+	status = "okay";
+};
+
+&mali {
+	status = "okay";
+};
+
+&bls {
 	status = "okay";
 };
