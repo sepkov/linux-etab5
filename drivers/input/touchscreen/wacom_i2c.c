@@ -222,6 +222,8 @@ static int wacom_i2c_probe(struct i2c_client *client)
 
 	input_set_abs_params(input, ABS_X, 0, features.x_max, 0, 0);
 	input_set_abs_params(input, ABS_Y, 0, features.y_max, 0, 0);
+	input_abs_set_res(input, ABS_X, 100);
+	input_abs_set_res(input, ABS_Y, 100);
 	input_set_abs_params(input, ABS_PRESSURE,
 			     0, features.pressure_max, 0, 0);
 
