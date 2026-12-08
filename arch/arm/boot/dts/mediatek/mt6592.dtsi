@@ -452,6 +452,11 @@
 					trip = <&cpu_passive>;
 					cooling-device = <&cpu0 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
 				};
+
+				map1 {
+					trip = <&cpu_passive>;
+					cooling-device = <&mali THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
+				};
 			};
 		};
 	};
@@ -516,6 +521,30 @@
 		power-domains = <&spm MT6592_POWER_DOMAIN_MFG>;
 	};
 
+	gpu_opp_table: opp-table-gpu {
+		compatible = "operating-points-v2";
+
+		opp-218400000 {
+			opp-hz = /bits/ 64 <218400000>;
+		};
+
+		opp-273000000 {
+			opp-hz = /bits/ 64 <273000000>;
+		};
+
+		opp-312000000 {
+			opp-hz = /bits/ 64 <312000000>;
+		};
+
+		opp-416000000 {
+			opp-hz = /bits/ 64 <416000000>;
+		};
+
+		opp-500500000 {
+			opp-hz = /bits/ 64 <500500000>;
+		};
+	};
+
 	mali: gpu@13040000 {
 		compatible = "mediatek,mt7623-mali", "arm,mali-450";
 		reg = <0x13040000 0x30000>;
@@ -538,6 +567,8 @@
 		clock-names = "bus", "core";
 		power-domains = <&spm MT6592_POWER_DOMAIN_MFG>;
 		resets = <&g3dsys 0>;
+		operating-points-v2 = <&gpu_opp_table>;
+		#cooling-cells = <2>;
 		status = "disabled";
 	};
 
