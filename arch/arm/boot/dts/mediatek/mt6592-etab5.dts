@@ -23,15 +23,6 @@
 		reg = <0x80000000 0x7cc00000>;
 	};
 
-	framebuffer@fcd00000 {
-		compatible = "simple-framebuffer";
-		reg = <0xfcd00000 0x3300000>;
-		width = <1920>;
-		height = <1200>;
-		stride = <(1920 * 2)>;
-		format = "r5g6b5";
-	};
-
 	reg_1p8v: regulator-1p8v {
 		compatible = "regulator-fixed";
 		regulator-name = "fixed-1.8V";
@@ -67,9 +58,20 @@
 		power-supplies = <&bq24196>;
 	};
 
+	reg_lcd_3v3: regulator-lcd-3v3 {
+		compatible = "regulator-fixed";
+		regulator-name = "lcd-3v3";
+		regulator-min-microvolt = <3300000>;
+		regulator-max-microvolt = <3300000>;
+		gpio = <&pio 119 GPIO_ACTIVE_HIGH>;
+		enable-active-high;
+		regulator-boot-on;
+	};
+
 	backlight: backlight {
 		compatible = "pwm-backlight";
 		pwms = <&bls 0 40000>;
+		enable-gpios = <&pio 118 GPIO_ACTIVE_HIGH>;
 		brightness-levels = <0 255>;
 		num-interpolated-steps = <255>;
 		default-brightness-level = <128>;
@@ -242,4 +244,27 @@
 
 &bls {
 	status = "okay";
+};
+
+&dsi0 {
+	status = "okay";
+
+	panel@0 {
+		compatible = "novatek,nt71397-wuxga";
+		reg = <0>;
+		power-supply = <&reg_lcd_3v3>;
+		backlight = <&backlight>;
+
+		port {
+			panel_in: endpoint {
+				remote-endpoint = <&dsi_out>;
+			};
+		};
+	};
+
+	port {
+		dsi_out: endpoint {
+			remote-endpoint = <&panel_in>;
+		};
+	};
 };
