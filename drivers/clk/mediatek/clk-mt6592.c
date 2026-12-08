@@ -289,6 +289,15 @@ static const struct mtk_gate infra_clks[] = {
 	GATE_INFRA(CLK_INFRA_PMICWRAP, "infra_pmicwrap", "axi_sel", 23),
 };
 
+static const char * const cpu_parents[] = {
+	"clk26m", "armpll", "mainpll", "univpll",
+};
+
+static const struct mtk_composite infra_muxes[] = {
+	MUX_FLAGS(CLK_INFRA_CPUSEL, "infra_cpu_sel", cpu_parents,
+		  0x0000, 2, 2, CLK_SET_RATE_PARENT | CLK_IS_CRITICAL),
+};
+
 static u16 infrasys_rst_ofs[] = { 0x30, 0x34 };
 
 static const struct mtk_clk_rst_desc infra_rst_desc = {
@@ -300,7 +309,11 @@ static const struct mtk_clk_rst_desc infra_rst_desc = {
 static const struct mtk_clk_desc infra_desc = {
 	.clks = infra_clks,
 	.num_clks = ARRAY_SIZE(infra_clks),
+	.composite_clks = infra_muxes,
+	.num_composite_clks = ARRAY_SIZE(infra_muxes),
 	.rst_desc = &infra_rst_desc,
+	.clk_lock = &mt6592_clk_lock,
+	.shared_io = true,
 };
 
 /* ---------------- PERICFG (0x10003000) ---------------- */

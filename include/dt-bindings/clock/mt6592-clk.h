@@ -80,7 +80,8 @@
 #define CLK_INFRA_KP			8
 #define CLK_INFRA_CCIF0			9
 #define CLK_INFRA_PMICWRAP		10
-#define CLK_INFRA_NR			11
+#define CLK_INFRA_CPUSEL		11
+#define CLK_INFRA_NR			12
 
 /* PERICFG */
 #define CLK_PERI_NFI			0
