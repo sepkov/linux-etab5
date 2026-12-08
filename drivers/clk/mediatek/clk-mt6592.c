@@ -425,9 +425,11 @@ static const struct mtk_gate_regs mm1_cg_regs = {
 static const struct mtk_gate mm_clks[] = {
 	GATE_MTK_FLAGS(CLK_MM_SMI_COMMON, "mm_smi_comm", "mm_sel", &mm0_cg_regs,
 		       0, &mtk_clk_gate_ops_setclr, CLK_IS_CRITICAL),
-	GATE_MM0(CLK_MM_SMI_LARB0, "mm_smi_larb0", "mm_sel", 1),
+	GATE_MTK_FLAGS(CLK_MM_SMI_LARB0, "mm_smi_larb0", "mm_sel", &mm0_cg_regs,
+		       1, &mtk_clk_gate_ops_setclr, CLK_IS_CRITICAL),
 	GATE_MM0(CLK_MM_CMDQ, "mm_cmdq", "mm_sel", 2),
-	GATE_MM0(CLK_MM_MUTEX, "mm_mutex", "mm_sel", 3),
+	GATE_MTK_FLAGS(CLK_MM_MUTEX, "mm_mutex", "mm_sel", &mm0_cg_regs,
+		       3, &mtk_clk_gate_ops_setclr, CLK_IS_CRITICAL),
 	GATE_MM0(CLK_MM_DISP_COLOR, "mm_disp_color", "mm_sel", 4),
 	GATE_MM0(CLK_MM_DISP_BLS, "mm_disp_bls", "mm_sel", 5),
 	GATE_MM0(CLK_MM_DISP_WDMA, "mm_disp_wdma", "mm_sel", 6),
@@ -454,8 +456,13 @@ static const struct mtk_gate mm_clks[] = {
 static const struct mtk_clk_desc mm_desc = {
 	.clks = mm_clks,
 	.num_clks = ARRAY_SIZE(mm_clks),
-	.need_runtime_pm = true,
 };
+
+static const struct platform_device_id clk_mt6592_mm_id_table[] = {
+	{ .name = "clk-mt6592-mm", .driver_data = (kernel_ulong_t)&mm_desc },
+	{ /* sentinel */ }
+};
+MODULE_DEVICE_TABLE(platform, clk_mt6592_mm_id_table);
 
 static const struct of_device_id of_match_clk_mt6592_apmixed[] = {
 	{ .compatible = "mediatek,mt6592-apmixedsys" },
@@ -468,7 +475,6 @@ static const struct of_device_id of_match_clk_mt6592[] = {
 	{ .compatible = "mediatek,mt6592-infracfg", .data = &infra_desc },
 	{ .compatible = "mediatek,mt6592-pericfg",  .data = &peri_desc },
 	{ .compatible = "mediatek,mt6592-g3dsys",   .data = &g3d_desc },
-	{ .compatible = "mediatek,mt6592-mmsys",    .data = &mm_desc },
 	{ /* sentinel */ }
 };
 MODULE_DEVICE_TABLE(of, of_match_clk_mt6592);
@@ -491,9 +497,19 @@ static struct platform_driver clk_mt6592_drv = {
 	},
 };
 
+static struct platform_driver clk_mt6592_mm_drv = {
+	.probe = mtk_clk_pdev_probe,
+	.remove = mtk_clk_pdev_remove,
+	.driver = {
+		.name = "clk-mt6592-mm",
+	},
+	.id_table = clk_mt6592_mm_id_table,
+};
+
 static struct platform_driver * const clk_mt6592_drivers[] = {
 	&clk_mt6592_apmixed_drv,
 	&clk_mt6592_drv,
+	&clk_mt6592_mm_drv,
 };
 
 static int __init clk_mt6592_init(void)
