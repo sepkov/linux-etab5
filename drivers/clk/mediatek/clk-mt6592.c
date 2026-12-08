@@ -276,7 +276,8 @@ static const struct mtk_gate_regs infra_cg_regs = {
 
 static const struct mtk_gate infra_clks[] = {
 	GATE_INFRA(CLK_INFRA_DBGCLK, "infra_dbgclk", "axi_sel", 0),
-	GATE_INFRA(CLK_INFRA_SMI, "infra_smi", "mm_sel", 1),
+	GATE_MTK_FLAGS(CLK_INFRA_SMI, "infra_smi", "mm_sel", &infra_cg_regs,
+		       1, &mtk_clk_gate_ops_setclr, CLK_IS_CRITICAL),
 	GATE_INFRA(CLK_INFRA_AUDIO, "infra_audio", "aud_intbus_sel", 5),
 	GATE_INFRA(CLK_INFRA_EFUSE, "infra_efuse", "clk26m", 6),
 	GATE_INFRA(CLK_INFRA_L2C_SRAM, "infra_l2c_sram", "axi_sel", 7),
@@ -408,7 +409,8 @@ static const struct mtk_gate_regs mm1_cg_regs = {
 	GATE_MTK(_id, _name, _parent, &mm1_cg_regs, _shift, &mtk_clk_gate_ops_setclr)
 
 static const struct mtk_gate mm_clks[] = {
-	GATE_MM0(CLK_MM_SMI_COMMON, "mm_smi_comm", "mm_sel", 0),
+	GATE_MTK_FLAGS(CLK_MM_SMI_COMMON, "mm_smi_comm", "mm_sel", &mm0_cg_regs,
+		       0, &mtk_clk_gate_ops_setclr, CLK_IS_CRITICAL),
 	GATE_MM0(CLK_MM_SMI_LARB0, "mm_smi_larb0", "mm_sel", 1),
 	GATE_MM0(CLK_MM_CMDQ, "mm_cmdq", "mm_sel", 2),
 	GATE_MM0(CLK_MM_MUTEX, "mm_mutex", "mm_sel", 3),
