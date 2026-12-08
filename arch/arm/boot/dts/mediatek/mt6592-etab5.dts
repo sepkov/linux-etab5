@@ -318,6 +318,13 @@
 	status = "okay";
 };
 
+&afe {
+	pinctrl-names = "default";
+	pinctrl-0 = <&aud_pins_default>;
+	spk-en-gpios = <&pio 20 GPIO_ACTIVE_HIGH>;
+	status = "okay";
+};
+
 &wifi {
 	status = "okay";
 };

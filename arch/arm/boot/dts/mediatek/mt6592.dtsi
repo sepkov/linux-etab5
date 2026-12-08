@@ -687,6 +687,18 @@
 		status = "okay";
 	};
 
+	afe: audio-controller@11220000 {
+		compatible = "mediatek,mt6592-afe";
+		reg = <0x11220000 0x10000>;
+		interrupts = <GIC_SPI 136 IRQ_TYPE_LEVEL_LOW>;
+		clocks = <&infracfg CLK_INFRA_AUDIO>,
+			 <&topckgen CLK_TOP_AUDIO_SEL>,
+			 <&topckgen CLK_TOP_AUDINTBUS_SEL>;
+		clock-names = "infra_audio", "top_audio", "top_audintbus";
+		mediatek,pwrap-regmap = <&pwrap>;
+		status = "disabled";
+	};
+
 	consys: consys@18070000 {
 		compatible = "mediatek,mt6592-consys";
 		reg = <0x18070000 0x200>,
@@ -741,6 +753,14 @@
 		pins-uart0 {
 			pinmux = <MT6592_PIN_108_URXD0_FUNC_URXD0>,
 				 <MT6592_PIN_109_UTXD0_FUNC_UTXD0>;
+		};
+	};
+
+	aud_pins_default: aud-default {
+		pins-aud {
+			pinmux = <MT6592_PIN_26_AUD_CLK_MOSI_FUNC_AUD_CLK>,
+				 <MT6592_PIN_27_AUD_DAT_MISO_FUNC_AUD_MISO>,
+				 <MT6592_PIN_28_AUD_DAT_MOSI_FUNC_AUD_MOSI>;
 		};
 	};
 
