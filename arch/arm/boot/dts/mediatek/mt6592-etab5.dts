@@ -20,7 +20,19 @@
 
 	memory@80000000 {
 		device_type = "memory";
-		reg = <0x80000000 0x7cc00000>;
+		reg = <0x80000000 0x7cd00000>;
+	};
+
+	reserved-memory {
+		#address-cells = <1>;
+		#size-cells = <1>;
+		ranges;
+
+		consys_reserved: consys-reserve-memory@fcc00000 {
+			compatible = "mediatek,consys-reserve-memory";
+			reg = <0xfcc00000 0x100000>;
+			no-map;
+		};
 	};
 
 	reg_1p8v: regulator-1p8v {
@@ -267,4 +279,21 @@
 			remote-endpoint = <&panel_in>;
 		};
 	};
+};
+
+&btif {
+	status = "okay";
+};
+
+&consys {
+	mediatek,pwrap-regmap = <&pwrap>;
+	vcn18-supply = <&mt6323_vcn18_reg>;
+	vcn28-supply = <&mt6323_vcn28_reg>;
+	vcn33_bt-supply = <&mt6323_vcn33_bt_reg>;
+	vcn33_wifi-supply = <&mt6323_vcn33_wifi_reg>;
+	status = "okay";
+};
+
+&wifi {
+	status = "okay";
 };
