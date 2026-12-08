@@ -227,8 +227,8 @@ static const struct mtk_composite top_muxes[] = {
 		 0x0050, 0, 2, 7),
 	MUX_GATE(CLK_TOP_VDEC_SEL, "vdec_sel", vdec_parents,
 		 0x0050, 8, 3, 15),
-	MUX_GATE(CLK_TOP_MFG_SEL, "mfg_sel", mfg_parents,
-		 0x0050, 16, 3, 23),
+	MUX_GATE_FLAGS(CLK_TOP_MFG_SEL, "mfg_sel", mfg_parents,
+		       0x0050, 16, 3, 23, 0),
 	MUX_GATE(CLK_TOP_CAMTG_SEL, "camtg_sel", camtg_parents,
 		 0x0050, 24, 3, 31),
 	/* CLK_CFG_2 (0x0060) */
@@ -380,7 +380,8 @@ static const struct mtk_gate_regs g3d_cg_regs = {
 };
 
 #define GATE_G3D(_id, _name, _parent, _shift) \
-	GATE_MTK(_id, _name, _parent, &g3d_cg_regs, _shift, &mtk_clk_gate_ops_setclr)
+	GATE_MTK_FLAGS(_id, _name, _parent, &g3d_cg_regs, _shift, \
+		       &mtk_clk_gate_ops_setclr, CLK_SET_RATE_PARENT)
 
 static const struct mtk_gate g3d_clks[] = {
 	GATE_G3D(CLK_MFG_G3D, "mfg_g3d", "mfg_sel", 0),
