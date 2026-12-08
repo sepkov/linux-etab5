@@ -26,6 +26,14 @@
  */
 #define MIN_POFF_MS (500)
 
+struct wuxga_nt_desc {
+	const struct drm_display_mode *mode;
+	unsigned long mode_flags;
+	unsigned int prepare_delay_ms;
+	unsigned int width_mm;
+	unsigned int height_mm;
+};
+
 struct wuxga_nt_panel {
 	struct drm_panel base;
 	struct mipi_dsi_device *dsi;
@@ -34,7 +42,7 @@ struct wuxga_nt_panel {
 
 	ktime_t earliest_wake;
 
-	const struct drm_display_mode *mode;
+	const struct wuxga_nt_desc *desc;
 };
 
 static inline struct wuxga_nt_panel *to_wuxga_nt_panel(struct drm_panel *panel)
@@ -97,10 +105,10 @@ static int wuxga_nt_panel_prepare(struct drm_panel *panel)
 		return ret;
 
 	/*
-	 * A minimum delay of 250ms is required after power-up until commands
+	 * A minimum delay is required after power-up until commands
 	 * can be sent
 	 */
-	msleep(250);
+	msleep(wuxga_nt->desc->prepare_delay_ms);
 
 	ret = wuxga_nt_panel_on(wuxga_nt);
 	if (ret < 0)
@@ -121,16 +129,52 @@ static const struct drm_display_mode default_mode = {
 	.vtotal = 1200 + 24 + 6 + 48,
 };
 
+static const struct wuxga_nt_desc vvx10f034n00_desc = {
+	.mode = &default_mode,
+	.mode_flags = MIPI_DSI_MODE_VIDEO |
+		      MIPI_DSI_MODE_VIDEO_HSE |
+		      MIPI_DSI_CLOCK_NON_CONTINUOUS |
+		      MIPI_DSI_MODE_LPM,
+	.prepare_delay_ms = 250,
+	.width_mm = 217,
+	.height_mm = 136,
+};
+
+static const struct drm_display_mode nt71397_wuxga_mode = {
+	.clock = 147014,
+	.hdisplay = 1920,
+	.hsync_start = 1920 + 16,
+	.hsync_end = 1920 + 16 + 16,
+	.htotal = 1920 + 16 + 16 + 32,
+	.vdisplay = 1200,
+	.vsync_start = 1200 + 15,
+	.vsync_end = 1200 + 15 + 2,
+	.vtotal = 1200 + 15 + 2 + 18,
+};
+
+static const struct wuxga_nt_desc nt71397_wuxga_desc = {
+	.mode = &nt71397_wuxga_mode,
+	.mode_flags = MIPI_DSI_MODE_VIDEO |
+		      MIPI_DSI_MODE_VIDEO_BURST |
+		      MIPI_DSI_CLOCK_NON_CONTINUOUS |
+		      MIPI_DSI_MODE_LPM,
+	.prepare_delay_ms = 150,
+	.width_mm = 217,
+	.height_mm = 136,
+};
+
 static int wuxga_nt_panel_get_modes(struct drm_panel *panel,
 				    struct drm_connector *connector)
 {
+	struct wuxga_nt_panel *wuxga_nt = to_wuxga_nt_panel(panel);
+	const struct drm_display_mode *dmode = wuxga_nt->desc->mode;
 	struct drm_display_mode *mode;
 
-	mode = drm_mode_duplicate(connector->dev, &default_mode);
+	mode = drm_mode_duplicate(connector->dev, dmode);
 	if (!mode) {
 		dev_err(panel->dev, "failed to add mode %ux%u@%u\n",
-			default_mode.hdisplay, default_mode.vdisplay,
-			drm_mode_vrefresh(&default_mode));
+			dmode->hdisplay, dmode->vdisplay,
+			drm_mode_vrefresh(dmode));
 		return -ENOMEM;
 	}
 
@@ -138,8 +182,8 @@ static int wuxga_nt_panel_get_modes(struct drm_panel *panel,
 
 	drm_mode_probed_add(connector, mode);
 
-	connector->display_info.width_mm = 217;
-	connector->display_info.height_mm = 136;
+	connector->display_info.width_mm = wuxga_nt->desc->width_mm;
+	connector->display_info.height_mm = wuxga_nt->desc->height_mm;
 
 	return 1;
 }
@@ -152,7 +196,8 @@ static const struct drm_panel_funcs wuxga_nt_panel_funcs = {
 };
 
 static const struct of_device_id wuxga_nt_of_match[] = {
-	{ .compatible = "panasonic,vvx10f034n00", },
+	{ .compatible = "panasonic,vvx10f034n00", .data = &vvx10f034n00_desc },
+	{ .compatible = "novatek,nt71397-wuxga", .data = &nt71397_wuxga_desc },
 	{ }
 };
 MODULE_DEVICE_TABLE(of, wuxga_nt_of_match);
@@ -161,8 +206,6 @@ static int wuxga_nt_panel_add(struct wuxga_nt_panel *wuxga_nt)
 {
 	struct device *dev = &wuxga_nt->dsi->dev;
 	int ret;
-
-	wuxga_nt->mode = &default_mode;
 
 	wuxga_nt->supply = devm_regulator_get(dev, "power");
 	if (IS_ERR(wuxga_nt->supply))
@@ -185,15 +228,17 @@ static void wuxga_nt_panel_del(struct wuxga_nt_panel *wuxga_nt)
 
 static int wuxga_nt_panel_probe(struct mipi_dsi_device *dsi)
 {
+	const struct wuxga_nt_desc *desc;
 	struct wuxga_nt_panel *wuxga_nt;
 	int ret;
 
+	desc = of_device_get_match_data(&dsi->dev);
+	if (!desc)
+		return -ENODEV;
+
 	dsi->lanes = 4;
 	dsi->format = MIPI_DSI_FMT_RGB888;
-	dsi->mode_flags = MIPI_DSI_MODE_VIDEO |
-			MIPI_DSI_MODE_VIDEO_HSE |
-			MIPI_DSI_CLOCK_NON_CONTINUOUS |
-			MIPI_DSI_MODE_LPM;
+	dsi->mode_flags = desc->mode_flags;
 
 	wuxga_nt = devm_drm_panel_alloc(&dsi->dev, __typeof(*wuxga_nt), base,
 					&wuxga_nt_panel_funcs,
@@ -205,6 +250,7 @@ static int wuxga_nt_panel_probe(struct mipi_dsi_device *dsi)
 	mipi_dsi_set_drvdata(dsi, wuxga_nt);
 
 	wuxga_nt->dsi = dsi;
+	wuxga_nt->desc = desc;
 
 	ret = wuxga_nt_panel_add(wuxga_nt);
 	if (ret < 0)
