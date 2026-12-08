@@ -948,6 +948,14 @@ config REGULATOR_MT6332
 	  This driver supports the control of different power rails of device
 	  through regulator interface
 
+config REGULATOR_MT6333
+	tristate "MediaTek MT6333 companion PMIC"
+	depends on I2C
+	select REGMAP_I2C
+	help
+	  Say y here to enable the buck regulators (VCORE, VMEM) of the
+	  MediaTek MT6333 I2C companion PMIC used on MT6592 platforms.
+
 config REGULATOR_MT6357
 	tristate "MediaTek MT6357 PMIC"
 	depends on MFD_MT6397
