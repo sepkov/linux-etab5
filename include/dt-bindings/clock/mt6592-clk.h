@@ -112,4 +112,36 @@
 #define CLK_PERI_MSDC30_3		26
 #define CLK_PERI_NR			27
 
+/* G3DSYS / MFG (0x13000000) */
+#define CLK_MFG_G3D			0
+#define CLK_MFG_NR			1
+
+/* MMSYS (0x14000000) */
+#define CLK_MM_SMI_COMMON		0
+#define CLK_MM_SMI_LARB0		1
+#define CLK_MM_CMDQ			2
+#define CLK_MM_MUTEX			3
+#define CLK_MM_DISP_COLOR		4
+#define CLK_MM_DISP_BLS			5
+#define CLK_MM_DISP_WDMA		6
+#define CLK_MM_DISP_RDMA		7
+#define CLK_MM_DISP_OVL			8
+#define CLK_MM_MDP_TDSHP		9
+#define CLK_MM_MDP_WROT			10
+#define CLK_MM_MDP_WDMA			11
+#define CLK_MM_MDP_RSZ1			12
+#define CLK_MM_MDP_RSZ0			13
+#define CLK_MM_MDP_RDMA			14
+#define CLK_MM_MDP_BLS_26M		15
+#define CLK_MM_CAM_MDP			16
+#define CLK_MM_FAKE_ENG			17
+#define CLK_MM_MUTEX_32K		18
+#define CLK_MM_DISP_RDMA1		19
+#define CLK_MM_DISP_UFOE		20
+#define CLK_MM_DSI_ENGINE		21
+#define CLK_MM_DSI_DIG			22
+#define CLK_MM_DPI_DIGL			23
+#define CLK_MM_DPI_ENGINE		24
+#define CLK_MM_NR			25
+
 #endif /* _DT_BINDINGS_CLK_MT6592_H */
