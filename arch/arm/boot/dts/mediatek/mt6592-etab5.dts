@@ -215,6 +215,29 @@
 	pinctrl-0 = <&i2c1_pins_a>;
 	clock-frequency = <100000>;
 	status = "okay";
+
+	mt6333: pmic@6b {
+		compatible = "mediatek,mt6333-regulator";
+		reg = <0x6b>;
+
+		regulators {
+			mt6333_vcore_reg: buck-vcore {
+				regulator-name = "vcore";
+				regulator-min-microvolt = <1000000>;
+				regulator-max-microvolt = <1200000>;
+				regulator-boot-on;
+				regulator-always-on;
+			};
+
+			mt6333_vmem_reg: buck-vmem {
+				regulator-name = "vmem";
+				regulator-min-microvolt = <1200000>;
+				regulator-max-microvolt = <1250000>;
+				regulator-boot-on;
+				regulator-always-on;
+			};
+		};
+	};
 };
 
 &i2c2 {
@@ -251,6 +274,7 @@
 };
 
 &mali {
+	mali-supply = <&mt6333_vcore_reg>;
 	status = "okay";
 };
 

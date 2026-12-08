@@ -533,22 +533,27 @@
 
 		opp-218400000 {
 			opp-hz = /bits/ 64 <218400000>;
+			opp-microvolt = <1125000>;
 		};
 
 		opp-273000000 {
 			opp-hz = /bits/ 64 <273000000>;
+			opp-microvolt = <1125000>;
 		};
 
 		opp-312000000 {
 			opp-hz = /bits/ 64 <312000000>;
+			opp-microvolt = <1125000>;
 		};
 
 		opp-416000000 {
 			opp-hz = /bits/ 64 <416000000>;
+			opp-microvolt = <1125000>;
 		};
 
 		opp-500500000 {
 			opp-hz = /bits/ 64 <500500000>;
+			opp-microvolt = <1150000>;
 		};
 	};
 
