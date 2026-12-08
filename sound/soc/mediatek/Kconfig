@@ -71,6 +71,16 @@ config SND_SOC_MT2701_WM8960
 	  Select Y if you have such device.
 	  If unsure select "N".
 
+config SND_SOC_MT6592
+	tristate "ALSA audio driver for MediaTek MT6592 with MT6322 codec"
+	depends on ARCH_MEDIATEK && MTK_PMIC_WRAP
+	select SND_PCM
+	help
+	  This adds ALSA PCM and mixer support for MediaTek MT6592 SoC
+	  paired with the MT6322 PMIC audio codec and external speaker amp.
+	  Select Y if you have such device.
+	  If unsure select "N".
+
 config SND_SOC_MT6797
 	tristate "ASoC support for Mediatek MT6797 chip"
 	depends on ARCH_MEDIATEK
