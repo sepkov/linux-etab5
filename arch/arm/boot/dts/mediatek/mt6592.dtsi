@@ -257,13 +257,20 @@
 				clock-names = "mm";
 				#power-domain-cells = <0>;
 			};
+
+			power-domain@MT6592_POWER_DOMAIN_CONN {
+				reg = <MT6592_POWER_DOMAIN_CONN>;
+				#power-domain-cells = <0>;
+			};
 		};
 	};
 
 	watchdog: watchdog@10007000 {
-		compatible = "mediatek,mt6589-wdt";
+		compatible = "mediatek,mt6592-wdt",
+			     "mediatek,mt6589-wdt";
 		reg = <0x10007000 0x100>;
 		interrupts = <GIC_SPI 120 IRQ_TYPE_EDGE_FALLING>;
+		#reset-cells = <1>;
 	};
 
 	pio: pinctrl@1000b000 {
@@ -647,6 +654,56 @@
 		reg = <0x1400e000 0x1000>;
 		interrupts = <GIC_SPI 193 IRQ_TYPE_LEVEL_LOW>;
 		clocks = <&mmsys CLK_MM_MUTEX_32K>;
+	};
+
+	btif: serial@1100c000 {
+		compatible = "mediatek,mt6592-btif";
+		reg = <0x1100c000 0x1000>;
+		interrupts = <GIC_SPI 82 IRQ_TYPE_LEVEL_LOW>;
+		clocks = <&pericfg CLK_PERI_BTIF>,
+			 <&pericfg CLK_PERI_AP_DMA>;
+		clock-names = "main", "apdmac";
+		reg-shift = <2>;
+		reg-io-width = <4>;
+		status = "disabled";
+	};
+
+	btif_tx: btif-tx@11000780 {
+		compatible = "mediatek,btif_tx";
+		reg = <0x11000780 0x80>;
+		interrupts = <GIC_SPI 103 IRQ_TYPE_LEVEL_LOW>;
+		status = "okay";
+	};
+
+	btif_rx: btif-rx@11000800 {
+		compatible = "mediatek,btif_rx";
+		reg = <0x11000800 0x80>;
+		interrupts = <GIC_SPI 104 IRQ_TYPE_LEVEL_LOW>;
+		status = "okay";
+	};
+
+	consys: consys@18070000 {
+		compatible = "mediatek,mt6592-consys";
+		reg = <0x18070000 0x200>,
+		      <0x10001000 0x1600>;
+		clocks = <&infracfg CLK_INFRA_CONNMCU>;
+		clock-names = "consysbus";
+		power-domains = <&spm MT6592_POWER_DOMAIN_CONN>;
+		interrupts = <GIC_SPI 219 IRQ_TYPE_LEVEL_LOW>,
+			     <GIC_SPI 217 IRQ_TYPE_EDGE_FALLING>;
+		resets = <&watchdog 12>;
+		reset-names = "connsys";
+		status = "disabled";
+	};
+
+	wifi: wifi@180f0000 {
+		compatible = "mediatek,mt6592-wifi",
+			     "mediatek,wifi";
+		reg = <0x180f0000 0x5c>;
+		interrupts = <GIC_SPI 218 IRQ_TYPE_LEVEL_LOW>;
+		clocks = <&pericfg CLK_PERI_AP_DMA>;
+		clock-names = "wifi-dma";
+		status = "disabled";
 	};
 };
 
