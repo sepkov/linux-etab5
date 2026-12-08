@@ -542,6 +542,29 @@ static const struct mtk_thermal_data mt2701_thermal_data = {
 	.version = MTK_THERMAL_V1,
 };
 
+static const int mt6592_mux_values[MT2701_NUM_SENSORS] = { 1, 2, 3 };
+
+static const struct mtk_thermal_data mt6592_thermal_data = {
+	.auxadc_channel = MT2701_TEMP_AUXADC_CHANNEL,
+	.num_banks = 1,
+	.num_sensors = MT2701_NUM_SENSORS,
+	.vts_index = mt2701_vts_index,
+	.cali_val = MT2701_CALIBRATION,
+	.num_controller = MT2701_NUM_CONTROLLER,
+	.controller_offset = mt2701_tc_offset,
+	.need_switch_bank = true,
+	.bank_data = {
+		{
+			.num_sensors = 3,
+			.sensors = mt2701_bank_data,
+		},
+	},
+	.msr = mt2701_msr,
+	.adcpnp = mt2701_adcpnp,
+	.sensor_mux_values = mt6592_mux_values,
+	.version = MTK_THERMAL_V1,
+};
+
 /*
  * The MT8365 thermal controller has one bank, which can read up to
  * four temperature sensors simultaneously. The MT8365 has a total of 3
@@ -1140,6 +1163,10 @@ static const struct of_device_id mtk_thermal_of_match[] = {
 	{
 		.compatible = "mediatek,mt2701-thermal",
 		.data = (void *)&mt2701_thermal_data,
+	},
+	{
+		.compatible = "mediatek,mt6592-thermal",
+		.data = (void *)&mt6592_thermal_data,
 	},
 	{
 		.compatible = "mediatek,mt2712-thermal",
