@@ -282,6 +282,7 @@ static const struct mtk_gate infra_clks[] = {
 	GATE_INFRA(CLK_INFRA_EFUSE, "infra_efuse", "clk26m", 6),
 	GATE_INFRA(CLK_INFRA_L2C_SRAM, "infra_l2c_sram", "axi_sel", 7),
 	GATE_INFRA(CLK_INFRA_M4U, "infra_m4u", "axi_sel", 8),
+	GATE_INFRA(CLK_INFRA_CONNMCU, "infra_connmcu", "axi_sel", 12),
 	GATE_INFRA(CLK_INFRA_TRNG, "infra_trng", "axi_sel", 13),
 	GATE_INFRA(CLK_INFRA_CPUM, "infra_cpum", "axi_sel", 15),
 	GATE_INFRA(CLK_INFRA_KP, "infra_kp", "axi_sel", 16),
