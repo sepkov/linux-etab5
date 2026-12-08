@@ -6,6 +6,7 @@
 
 /dts-v1/;
 #include <dt-bindings/gpio/gpio.h>
+#include <dt-bindings/iio/adc/mediatek,mt6323-auxadc.h>
 #include "mt6592.dtsi"
 #include "mt6323.dtsi"
 
@@ -49,6 +50,23 @@
 		regulator-max-microvolt = <3300000>;
 		regulator-boot-on;
 		regulator-always-on;
+	};
+
+	bat: battery {
+		compatible = "simple-battery";
+		voltage-min-design-microvolt = <3400000>;
+		voltage-max-design-microvolt = <4208000>;
+		precharge-current-microamp = <512000>;
+		charge-term-current-microamp = <128000>;
+		constant-charge-voltage-max-microvolt = <4208000>;
+		constant-charge-current-max-microamp = <2048000>;
+	};
+
+	adc-battery {
+		compatible = "adc-battery";
+		io-channels = <&mt6323_adc MT6323_AUXADC_BATSNS>;
+		io-channel-names = "voltage";
+		power-supplies = <&bq24196>;
 	};
 };
 
@@ -105,6 +123,13 @@
 		output-low;
 		line-name = "wacom-fwe";
 	};
+
+	chr-psel-hog {
+		gpio-hog;
+		gpios = <38 GPIO_ACTIVE_HIGH>;
+		output-low;
+		line-name = "bq24196-psel";
+	};
 };
 
 &i2c0 {
@@ -145,6 +170,17 @@
 	pinctrl-0 = <&i2c2_pins_a>;
 	clock-frequency = <100000>;
 	status = "okay";
+
+	bq24196: charger@6b {
+		compatible = "ti,bq24196";
+		reg = <0x6b>;
+		interrupt-parent = <&pio>;
+		interrupts = <93 IRQ_TYPE_EDGE_FALLING>;
+		ce-gpios = <&pio 82 GPIO_ACTIVE_LOW>;
+		monitored-battery = <&bat>;
+		ti,system-minimum-microvolt = <3500000>;
+		omit-battery-class;
+	};
 };
 
 &mmc0 {
