@@ -15,9 +15,7 @@
 	compatible = "mediatek,mt6592";
 
 	chosen {
-		bootargs = "loglevel=8 root=/dev/ram0 rw console=tty0 console=ttyS0,921600n8 clk_ignore_unused";
-		linux,initrd-start = <0x84000000>;
-		linux,initrd-end = <0x843e8000>;
+		bootargs = "loglevel=8 root=/dev/mmcblk0p7 rw rootwait rootfstype=ext4 console=tty0 console=ttyS0,921600n8 clk_ignore_unused";
 	};
 
 	memory@80000000 {
